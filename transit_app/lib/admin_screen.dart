@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-// ======================================================
-// ADMIN LOGIN SCREEN
-// ======================================================
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -138,9 +135,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   }
 }
 
-// ======================================================
-// ADMIN DASHBOARD
-// ======================================================
+
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
@@ -210,9 +205,6 @@ class AdminDashboardScreen extends StatelessWidget {
   }
 }
 
-// ======================================================
-// STUDENT ID ADMIN SCREEN
-// ======================================================
 
 class StudentIdAdminScreen extends StatefulWidget {
   const StudentIdAdminScreen({super.key});
@@ -236,9 +228,6 @@ class _StudentIdAdminScreenState
     _fetchPending();
   }
 
-  // ====================================================
-  // FETCH PENDING STUDENTS
-  // ====================================================
 
   Future<void> _fetchPending() async {
     setState(() {
@@ -273,9 +262,7 @@ class _StudentIdAdminScreenState
     }
   }
 
-  // ====================================================
-  // APPROVE STUDENT
-  // ====================================================
+
 
   Future<void> _approveStudent(String deviceId) async {
     final expiryDate = await showDatePicker(
@@ -345,10 +332,6 @@ class _StudentIdAdminScreenState
     }
   }
 
-  // ====================================================
-  // REJECT STUDENT
-  // ====================================================
-
   Future<void> _rejectStudent(String deviceId) async {
     try {
       final response = await http.post(
@@ -396,9 +379,6 @@ class _StudentIdAdminScreenState
     }
   }
 
-  // ====================================================
-  // UI
-  // ====================================================
 
   @override
   Widget build(BuildContext context) {
@@ -456,9 +436,7 @@ class _StudentIdAdminScreenState
 
                             const SizedBox(height: 10),
 
-                            // =================================
-                            // STUDENT ID IMAGE
-                            // =================================
+                            
 
                             if (studentData['image_base64'] !=
                                 null)
@@ -489,9 +467,7 @@ class _StudentIdAdminScreenState
 
                             const SizedBox(height: 20),
 
-                            // =================================
-                            // APPROVE / REJECT BUTTONS
-                            // =================================
+                          
 
                             Row(
                               children: [

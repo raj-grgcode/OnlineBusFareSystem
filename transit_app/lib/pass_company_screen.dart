@@ -21,9 +21,6 @@ class PassCompanyScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // --------------------------------------------------
-              // HEADER
-              // --------------------------------------------------
               const Text(
                 'Buy a Bus Pass',
                 style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
@@ -38,9 +35,6 @@ class PassCompanyScreen extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              // --------------------------------------------------
-              // INFO CARD
-              // --------------------------------------------------
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -78,9 +72,6 @@ class PassCompanyScreen extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              // --------------------------------------------------
-              // MAYURI
-              // --------------------------------------------------
               _CompanyCard(
                 companyName: 'Mayuri',
                 subtitle: 'Mayuri Bus Service',
@@ -98,9 +89,6 @@ class PassCompanyScreen extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              // --------------------------------------------------
-              // SAJHA
-              // --------------------------------------------------
               _CompanyCard(
                 companyName: 'Sajha',
                 subtitle: 'Sajha Yatayat',
@@ -118,9 +106,6 @@ class PassCompanyScreen extends StatelessWidget {
 
               const SizedBox(height: 30),
 
-              // --------------------------------------------------
-              // FOOTER
-              // --------------------------------------------------
               Center(
                 child: Text(
                   'Choose a company to continue',
@@ -134,10 +119,6 @@ class PassCompanyScreen extends StatelessWidget {
     );
   }
 }
-
-// ============================================================
-// COMPANY CARD
-// ============================================================
 
 class _CompanyCard extends StatelessWidget {
   final String companyName;

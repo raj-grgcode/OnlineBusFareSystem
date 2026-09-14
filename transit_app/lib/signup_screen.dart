@@ -12,8 +12,8 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   static const String _backendUrl = 'https://busam.onrender.com';
-  static const Color _primaryGreen = Color(0xFF1B5E20);
-  static const Color _bgColor = Color(0xFFF1F8F4);
+  static const Color _primaryPurple = Color(0xFF6A1B9A);
+  static const Color _bgColor = Color(0xFFF5F0FA);
 
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -82,7 +82,7 @@ class _SignupScreenState extends State<SignupScreen> {
   }) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: Icon(icon, color: _primaryGreen),
+      prefixIcon: Icon(icon, color: _primaryPurple),
       suffixIcon: suffix,
       filled: true,
       fillColor: Colors.white,
@@ -110,7 +110,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   width: 76,
                   height: 76,
                   decoration: BoxDecoration(
-                    color: _primaryGreen,
+                    color: _primaryPurple,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Icon(
@@ -181,7 +181,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 child: ElevatedButton(
                   onPressed: _loading ? null : _signup,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _primaryGreen,
+                    backgroundColor: _primaryPurple,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

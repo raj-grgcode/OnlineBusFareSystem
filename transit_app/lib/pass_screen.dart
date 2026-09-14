@@ -34,10 +34,6 @@ class _PassScreenState extends State<PassScreen> {
     _fetchPassBalance();
   }
 
-  // ==========================================================
-  // FETCH BALANCE
-  // ==========================================================
-
   Future<void> _fetchPassBalance() async {
     try {
       final response = await http.get(
@@ -57,10 +53,6 @@ class _PassScreenState extends State<PassScreen> {
       // Keep last known value.
     }
   }
-
-  // ==========================================================
-  // BUY PASS
-  // ==========================================================
 
   Future<void> _buyPass() async {
     setState(() {
@@ -129,9 +121,6 @@ class _PassScreenState extends State<PassScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
-              // =================================================
-              // COMPANY HEADER
-              // =================================================
               Row(
                 children: [
                   Container(
@@ -180,9 +169,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 24),
 
-              // =================================================
-              // CURRENT BALANCE
-              // =================================================
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -245,9 +231,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 30),
 
-              // =================================================
-              // CHOOSE RIDES
-              // =================================================
               const Text(
                 'Choose your pass',
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
@@ -262,9 +245,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 20),
 
-              // =================================================
-              // PRICE DISPLAY
-              // =================================================
               Center(
                 child: Column(
                   children: [
@@ -297,9 +277,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 18),
 
-              // =================================================
-              // SLIDER
-              // =================================================
               Slider(
                 value: _rides,
                 min: 10,
@@ -333,9 +310,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 26),
 
-              // =================================================
-              // PRICE INFO
-              // =================================================
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
@@ -364,9 +338,6 @@ class _PassScreenState extends State<PassScreen> {
 
               const SizedBox(height: 20),
 
-              // =================================================
-              // BUY BUTTON
-              // =================================================
               SizedBox(
                 width: double.infinity,
                 height: 56,
@@ -397,9 +368,6 @@ class _PassScreenState extends State<PassScreen> {
                 ),
               ),
 
-              // =================================================
-              // MESSAGE
-              // =================================================
               if (_message != null) ...[
                 const SizedBox(height: 18),
 

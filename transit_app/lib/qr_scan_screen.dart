@@ -23,6 +23,10 @@ class _QrScanScreenState extends State<QrScanScreen> {
   bool _showPaymentChoice = false;
   Map<String, dynamic>? _exitData;
 
+
+
+
+//Identifies which bus/route qr was scanned
   Future<void> _handleScan(String routeId) async {
     // Ignore further detections while processing, mid-payment-choice, or already done
     if (_processing || _scanCompleted || _showPaymentChoice) return;

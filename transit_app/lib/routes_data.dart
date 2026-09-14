@@ -37,7 +37,7 @@ const Map<String, LatLng> stopCoordinates = {
 
 Stop _s(String name) => Stop(name: name, coordinates: stopCoordinates[name]!);
 
-// ---- Shared routes ----
+
 final List<BusRoute> allRoutes = [
   BusRoute(
     id: 'mayuri_jamal',

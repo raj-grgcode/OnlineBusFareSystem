@@ -102,7 +102,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
           _driverOnline = driverOnline;
           _activeRouteId = routeId;
           _speedKmh = speedKmh;
-          if (lat != null && lng != null) {
+          if (driverOnline && lat != null && lng != null) {
             _busLocation = LatLng(lat, lng);
             _status = 'Live';
           } else {
@@ -111,7 +111,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
           }
         });
 
-        if (lat != null && lng != null) {
+        if (driverOnline && lat != null && lng != null) {
           _mapController.move(LatLng(lat, lng), _mapController.camera.zoom);
         }
       },
@@ -190,7 +190,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
     if (_busLocation == null) return null;
     final stopCoord = stopCoordinatesFor(stopName);
     if (stopCoord == null) return null;
-        if (_speedKmh < 1) {
+    if (_speedKmh < 1) {
       return 'Bus not moving';
     }
     final distKm = _haversineKm(_busLocation!, stopCoord);

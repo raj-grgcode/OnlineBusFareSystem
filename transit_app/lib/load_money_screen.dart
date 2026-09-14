@@ -1,14 +1,12 @@
-
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 
 class LoadMoneyScreen extends StatefulWidget {
   final String deviceId;
 
-  const LoadMoneyScreen({
-    super.key,
-    required this.deviceId,
-  });
+  const LoadMoneyScreen({super.key, required this.deviceId});
 
   @override
   State<LoadMoneyScreen> createState() => _LoadMoneyScreenState();
@@ -20,6 +18,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
   final TextEditingController _amountController = TextEditingController();
 
   bool _showWebView = false;
+  bool _loadingPayment = false;
   late final WebViewController _webViewController;
 
   final List<int> _quickAmounts = [100, 200, 500, 1000, 2000];
@@ -34,7 +33,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
     _amountController.text = amount.toString();
   }
 
-  void _startPayment() {
+  Future<void> _startPayment() async {
     final amountText = _amountController.text.trim();
     final amount = int.tryParse(amountText);
 
@@ -48,16 +47,67 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
       return;
     }
 
-    final url =
-        '$_backendUrl/pay/mock/initiate?amount=$amount&device_id=${widget.deviceId}';
+    setState(() => _loadingPayment = true);
 
-    _webViewController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadRequest(Uri.parse(url));
+    try {
+      final response = await http.get(
+        Uri.parse(
+          '$_backendUrl/stripe/initiate?amount=$amount&device_id=${widget.deviceId}',
+        ),
+      );
+      final data = jsonDecode(response.body);
 
-    setState(() {
-      _showWebView = true;
-    });
+      if (data['success'] != true || data['payment_url'] == null) {
+        setState(() => _loadingPayment = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Could not start payment: ${data['message'] ?? 'unknown error'}',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
+      final paymentUrl = data['payment_url'] as String;
+
+      // create remote control of the view
+      _webViewController = WebViewController()
+        // need javascript to work on Stripe's checkout page
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        // Handles/check page navigation
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onNavigationRequest: (request) {
+              // Once Stripe redirects back to our success endpoint, close the WebView
+              if (request.url.contains('/stripe/success')) {
+                Navigator.pop(context, true); // true = payment flow finished
+                return NavigationDecision.prevent;
+              }
+              if (request.url.contains('/stripe/cancel')) {
+                Navigator.pop(context, false);
+                return NavigationDecision.prevent;
+              }
+              return NavigationDecision.navigate;
+            },
+          ),
+        )
+        ..loadRequest(Uri.parse(paymentUrl));
+
+      setState(() {
+        _loadingPayment = false;
+        _showWebView = true;
+      });
+    } catch (e) {
+      setState(() => _loadingPayment = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Network error, try again'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -65,7 +115,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
     if (_showWebView) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('eSewa Payment'),
+          title: const Text('Stripe Payment'),
           leading: IconButton(
             icon: const Icon(Icons.close),
             onPressed: () {
@@ -75,9 +125,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
             },
           ),
         ),
-        body: WebViewWidget(
-          controller: _webViewController,
-        ),
+        body: WebViewWidget(controller: _webViewController),
       );
     }
 
@@ -128,10 +176,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                   SizedBox(height: 6),
                   Text(
                     'Use your wallet to pay bus fares quickly and easily.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),
@@ -142,10 +187,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
             // Amount title
             const Text(
               'Enter amount',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -154,10 +196,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
             TextField(
               controller: _amountController,
               keyboardType: TextInputType.number,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
               decoration: InputDecoration(
                 prefixText: 'NPR ',
                 prefixStyle: TextStyle(
@@ -166,14 +205,11 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 hintText: '0',
-                hintStyle: const TextStyle(
-                  color: Colors.grey,
-                ),
+                hintStyle: const TextStyle(color: Colors.grey),
                 filled: true,
-                fillColor: Theme.of(context)
-                    .colorScheme
-                    .surfaceContainerHighest
-                    .withOpacity(0.45),
+                fillColor: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest.withOpacity(0.45),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide.none,
@@ -197,10 +233,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
             // Quick amounts
             const Text(
               'Quick select',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
 
             const SizedBox(height: 12),
@@ -222,9 +255,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                   ),
                   child: Text(
                     'NPR $amount',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 );
               }).toList(),
@@ -238,9 +269,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.grey.withOpacity(0.2),
-                ),
+                border: Border.all(color: Colors.grey.withOpacity(0.2)),
               ),
               child: Row(
                 children: [
@@ -248,12 +277,12 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
+                      color: Colors.deepPurple.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.payment_rounded,
-                      color: Colors.green,
+                      color: Colors.deepPurple,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -263,14 +292,11 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                       children: [
                         Text(
                           'Payment method',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
                         ),
                         SizedBox(height: 3),
                         Text(
-                          'eSewa',
+                          'Stripe',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -279,10 +305,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                  ),
+                  const Icon(Icons.check_circle, color: Colors.deepPurple),
                 ],
               ),
             ),
@@ -294,29 +317,38 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                onPressed: _startPayment,
+                onPressed: _loadingPayment ? null : _startPayment,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: Colors.deepPurple,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
                 ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.lock_rounded, size: 19),
-                    SizedBox(width: 9),
-                    Text(
-                      'Continue with eSewa',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                child: _loadingPayment
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.lock_rounded, size: 19),
+                          SizedBox(width: 9),
+                          Text(
+                            'Continue with Stripe',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
 
@@ -334,10 +366,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                 SizedBox(width: 6),
                 Text(
                   'Secure payment',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
                 ),
               ],
             ),
@@ -374,12 +403,9 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'eSewa ID: 9806800001\nPassword: Nepal@123',
+                    'Card: 4242 4242 4242 4242\nAny future expiry, any CVC',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                 ],
               ),
@@ -390,4 +416,3 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
     );
   }
 }
-
