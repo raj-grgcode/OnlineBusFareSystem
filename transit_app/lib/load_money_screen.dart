@@ -76,20 +76,19 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
       _webViewController = WebViewController()
         // need javascript to work on Stripe's checkout page
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        // Handles/check page navigation
+        // Let every navigation through — including our own success/cancel
+        // endpoints — so the backend actually receives and processes them.
+        // We detect completion in onPageFinished instead of blocking here.
         ..setNavigationDelegate(
           NavigationDelegate(
-            onNavigationRequest: (request) {
-              // Once Stripe redirects back to our success endpoint, close the WebView
-              if (request.url.contains('/stripe/success')) {
-                Navigator.pop(context, true); // true = payment flow finished
-                return NavigationDecision.prevent;
-              }
-              if (request.url.contains('/stripe/cancel')) {
+            onPageFinished: (url) {
+              if (url.contains('/stripe/success')) {
+                // Backend has now verified the payment with Stripe and
+                // credited the wallet — safe to close and report success.
+                Navigator.pop(context, true);
+              } else if (url.contains('/stripe/cancel')) {
                 Navigator.pop(context, false);
-                return NavigationDecision.prevent;
               }
-              return NavigationDecision.navigate;
             },
           ),
         )
