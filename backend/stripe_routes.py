@@ -8,14 +8,13 @@ router = APIRouter()
 
 stripe.api_key = os.environ.get("STRIPE_SECRET_KEY")
 
-pending_stripe_sessions: dict[str, str] = {}  # session_id -> device_id
-
 
 @router.get("/stripe/initiate")
 async def stripe_initiate(amount: float, device_id: str):
     """
     Creates a Stripe Checkout Session and returns the hosted payment URL.
-    Amount is in NPR, Stripe wants the smallest currency unit (cents-equivalent).
+    device_id is attached as client_reference_id, so Stripe hands it back
+    to us on success — no need to remember it ourselves between requests.
     """
     session = stripe.checkout.Session.create(
         payment_method_types=["card"],
@@ -28,11 +27,10 @@ async def stripe_initiate(amount: float, device_id: str):
             "quantity": 1,
         }],
         mode="payment",
+        client_reference_id=device_id,
         success_url=f"{BASE_URL}/stripe/success?session_id={{CHECKOUT_SESSION_ID}}",
         cancel_url=f"{BASE_URL}/stripe/cancel",
     )
-
-    pending_stripe_sessions[session.id] = device_id
 
     return {"success": True, "payment_url": session.url}
 
@@ -45,24 +43,26 @@ async def stripe_success(session_id: str):
     """
     session = stripe.checkout.Session.retrieve(session_id)
 
-    if session.payment_status == "paid":
-        device_id = pending_stripe_sessions.pop(session_id, None)
-        credited_amount = session.amount_total / 100  # back to NPR
-
-        if device_id:
-            db = SessionLocal()
-            wallet = db.query(Wallet).filter(Wallet.device_id == device_id).first()
-            if wallet:
-                wallet.balance += credited_amount
-            else:
-                wallet = Wallet(device_id=device_id, balance=credited_amount)
-                db.add(wallet)
-            db.commit()
-            db.close()
-
-        return {"success": True, "message": f"NPR {credited_amount} added to wallet"}
-    else:
+    if session.payment_status != "paid":
         return {"success": False, "message": "Payment not completed"}
+
+    device_id = session.client_reference_id
+    if not device_id:
+        return {"success": False, "message": "No device_id attached to this session"}
+
+    credited_amount = session.amount_total / 100  # back to NPR
+
+    db = SessionLocal()
+    wallet = db.query(Wallet).filter(Wallet.device_id == device_id).first()
+    if wallet:
+        wallet.balance += credited_amount
+    else:
+        wallet = Wallet(device_id=device_id, balance=credited_amount)
+        db.add(wallet)
+    db.commit()
+    db.close()
+
+    return {"success": True, "message": f"NPR {credited_amount} added to wallet"}
 
 
 @router.get("/stripe/cancel")

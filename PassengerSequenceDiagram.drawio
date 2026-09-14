@@ -1,0 +1,266 @@
+<mxfile host="app.diagrams.net">
+
+  <diagram name="Passenger Journey - Registration to Trip Completion" id="seq_passenger_full_journey">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="2860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+    <mxCell id="seq_passenger_full_journey_1" value="Passenger App" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="140.0" y="20" width="180" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_2" value="Backend" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="560.0" y="20" width="180" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_3" value="Database" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="980.0" y="20" width="180" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_4" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="60" as="sourcePoint" />
+        <mxPoint x="230.0" y="1380" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_5" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="60" as="sourcePoint" />
+        <mxPoint x="650.0" y="1380" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_6" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="60" as="sourcePoint" />
+        <mxPoint x="1070.0" y="1380" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_7" value="FIRST LAUNCH / “REGISTRATION” (no login screen — device-based identity)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="76" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_8" value="generate local deviceId (UUID);
+store via shared_preferences" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+      <mxGeometry x="250.0" y="146" width="230" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_9" value="" style="html=1;endArrow=block;endFill=1;fontSize=10;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="160" as="sourcePoint" />
+        <mxPoint x="250.0" y="160" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_10" value="register device {deviceId}" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="230" as="sourcePoint" />
+        <mxPoint x="650.0" y="230" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_11" value="create Wallet row (deviceId, balance=0.00)" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="300" as="sourcePoint" />
+        <mxPoint x="1070.0" y="300" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_12" value="wallet created" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="370" as="sourcePoint" />
+        <mxPoint x="650.0" y="370" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_13" value="“Device registered”" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="440" as="sourcePoint" />
+        <mxPoint x="230.0" y="440" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_14" value="OPEN APP / VIEW LIVE MAP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="496" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_15" value="connect ws/passenger" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="580" as="sourcePoint" />
+        <mxPoint x="650.0" y="580" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_16" value="fetch last known live location" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="650" as="sourcePoint" />
+        <mxPoint x="1070.0" y="650" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_17" value="location returned" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="720" as="sourcePoint" />
+        <mxPoint x="650.0" y="720" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_18" value="show bus marker on live map" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="790" as="sourcePoint" />
+        <mxPoint x="230.0" y="790" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_19" value="(OPTIONAL) SEARCH ROUTE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="846" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_20" value="search route {from, to}" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="930" as="sourcePoint" />
+        <mxPoint x="650.0" y="930" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_21" value="query routes" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1000" as="sourcePoint" />
+        <mxPoint x="1070.0" y="1000" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_22" value="matching routes" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="1070" as="sourcePoint" />
+        <mxPoint x="650.0" y="1070" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_23" value="show matching bus (if any)" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1140" as="sourcePoint" />
+        <mxPoint x="230.0" y="1140" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_24" value="BOARD (SCAN QR #1)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="1196" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_25" value="scan QR (BOARD) {deviceId, routeId, lat, lng}" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="1280" as="sourcePoint" />
+        <mxPoint x="650.0" y="1280" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_26" value="check open trip?" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1350" as="sourcePoint" />
+        <mxPoint x="1070.0" y="1350" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_27" value="none found" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="1420" as="sourcePoint" />
+        <mxPoint x="650.0" y="1420" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_28" value="create Trip row (status=OPEN, boardLat/Lng, boardTime)" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1490" as="sourcePoint" />
+        <mxPoint x="1070.0" y="1490" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_29" value="trip saved" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="1560" as="sourcePoint" />
+        <mxPoint x="650.0" y="1560" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_30" value="“Trip started”" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1630" as="sourcePoint" />
+        <mxPoint x="230.0" y="1630" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_31" value="passenger rides the bus; live map keeps updating in the background" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="1686" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_32" value="EXIT (SCAN QR #2)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="1756" width="1240" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_33" value="scan QR (EXIT) {deviceId, routeId, lat, lng}" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="230.0" y="1840" as="sourcePoint" />
+        <mxPoint x="650.0" y="1840" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_34" value="check open trip?" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="1910" as="sourcePoint" />
+        <mxPoint x="1070.0" y="1910" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_35" value="trip found (OPEN)" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="1980" as="sourcePoint" />
+        <mxPoint x="650.0" y="1980" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_36" value="calculate distance (Haversine)
+&amp; fare (tiered rate)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;align=left;" vertex="1" parent="1">
+      <mxGeometry x="670.0" y="2036" width="230" height="34" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_37" value="" style="html=1;endArrow=block;endFill=1;fontSize=10;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2050" as="sourcePoint" />
+        <mxPoint x="670.0" y="2050" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_38" value="check wallet balance" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2120" as="sourcePoint" />
+        <mxPoint x="1070.0" y="2120" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_39" value="balance sufficient?" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="2190" as="sourcePoint" />
+        <mxPoint x="650.0" y="2190" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_40" value="deduct fare from wallet" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2290" as="sourcePoint" />
+        <mxPoint x="1070.0" y="2290" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_41" value="update Trip (status=CLOSED, exitLat/Lng, exitTime, fare)" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2360" as="sourcePoint" />
+        <mxPoint x="1070.0" y="2360" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_42" value="wallet &amp; trip updated" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="1070.0" y="2430" as="sourcePoint" />
+        <mxPoint x="650.0" y="2430" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_43" value="“Trip complete: distance, fare, new balance”" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2500" as="sourcePoint" />
+        <mxPoint x="230.0" y="2500" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_44" value="[else: balance insufficient]" style="html=1;endArrow=none;dashed=1;strokeColor=#000000;fontSize=10;fontStyle=2;align=left;verticalAlign=top;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="30" y="2550" as="sourcePoint" />
+        <mxPoint x="1270" y="2550" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_45" value="close Trip (status=FAILED, no deduction)" style="html=1;endArrow=block;endFill=1;dashed=0;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2590" as="sourcePoint" />
+        <mxPoint x="1070.0" y="2590" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_46" value="“Insufficient balance”" style="html=1;endArrow=block;endFill=1;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;align=center;verticalAlign=bottom;" edge="1" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <mxPoint x="650.0" y="2660" as="sourcePoint" />
+        <mxPoint x="230.0" y="2660" as="targetPoint" />
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_47" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;align=left;dashed=0;" vertex="1" parent="1">
+      <mxGeometry x="20" y="2240" width="1260" height="480" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_48" value="alt  [balance sufficient]" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontSize=10;fontStyle=1;size=10;align=left;spacingLeft=4;" vertex="1" parent="1">
+      <mxGeometry x="20" y="2240" width="220" height="26" as="geometry" />
+    </mxCell>
+    <mxCell id="seq_passenger_full_journey_49" value="RETURN TO LIVE MAP / CLOSE APP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;fontStyle=2;align=center;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="2736" width="1240" height="30" as="geometry" />
+    </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
