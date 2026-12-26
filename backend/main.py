@@ -8,7 +8,7 @@ import payment_routes
 import auth_routes
 import student_id_routes
 import debug_routes
-
+import driver_routes                      # with the other imports
 app = FastAPI()
 
 # Creates all tables (users, wallets, ride_passes, student_verifications)
@@ -24,3 +24,4 @@ app.include_router(auth_routes.router)        # /signup, /verify-otp, /login
 app.include_router(student_id_routes.router)  # /student-id/*, /admin/student-id/*
 app.include_router(debug_routes.router)       # /admin/debug/*
 app.include_router(stripe_routes.router)
+app.include_router(driver_routes.router)  # with the other routers

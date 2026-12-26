@@ -11,7 +11,9 @@ List<BusRoute> routesFor(String company) =>
     allRoutes.where((r) => r.company == company).toList();
 
 class DriverScreen extends StatefulWidget {
-  const DriverScreen({super.key});
+  final String token;
+  final String company;
+  const DriverScreen({super.key, required this.token, required this.company});
 
   @override
   State<DriverScreen> createState() => _DriverScreenState();
@@ -26,7 +28,7 @@ class _DriverScreenState extends State<DriverScreen> {
   String _status = 'Offline';
   Position? _lastPosition;
 
-  String? _selectedCompany;
+  late final String _selectedCompany = widget.company;
   BusRoute? _selectedRoute;
 
   @override
@@ -79,7 +81,16 @@ class _DriverScreenState extends State<DriverScreen> {
       _isOnline = true;
       _status = 'Online — broadcasting';
     });
-
+    final channel = _channel!;
+    channel.stream.listen(
+      (_) {},
+      onError: (_) {},
+      onDone: () {
+        if (!mounted || _channel != channel) return;
+        _stopBroadcasting();
+        setState(() => _status = 'Disconnected. Please log in again.');
+      },
+    );
     _sendCurrentLocation();
     _sendTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       _sendCurrentLocation();
@@ -97,6 +108,7 @@ class _DriverScreenState extends State<DriverScreen> {
         'lat': position.latitude,
         'lng': position.longitude,
         'route_id': _selectedRoute?.id,
+        'token': widget.token,
       });
 
       _channel?.sink.add(payload);
@@ -137,9 +149,7 @@ class _DriverScreenState extends State<DriverScreen> {
   @override
   Widget build(BuildContext context) {
     final companies = allCompanies();
-    final routesForCompany = _selectedCompany == null
-        ? <BusRoute>[]
-        : routesFor(_selectedCompany!);
+    final routesForCompany = routesFor(_selectedCompany);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Driver')),
@@ -157,14 +167,7 @@ class _DriverScreenState extends State<DriverScreen> {
               items: companies
                   .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                   .toList(),
-              onChanged: _isOnline
-                  ? null
-                  : (v) {
-                      setState(() {
-                        _selectedCompany = v;
-                        _selectedRoute = null;
-                      });
-                    },
+              onChanged: null,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<BusRoute>(
@@ -176,7 +179,7 @@ class _DriverScreenState extends State<DriverScreen> {
               items: routesForCompany
                   .map((r) => DropdownMenuItem(value: r, child: Text(r.label)))
                   .toList(),
-              onChanged: (_selectedCompany == null || _isOnline)
+              onChanged: _isOnline
                   ? null
                   : (v) => setState(() => _selectedRoute = v),
             ),
@@ -193,7 +196,10 @@ class _DriverScreenState extends State<DriverScreen> {
               onPressed: _toggleOnline,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _isOnline ? Colors.red : Colors.green,
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
               ),
               child: Text(
                 _isOnline ? 'Go Offline' : 'Go Online',

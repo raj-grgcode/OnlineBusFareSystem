@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
+import 'admin_driver_screen.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   const AdminLoginScreen({super.key});
@@ -160,7 +160,15 @@ class AdminDashboardScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 30),
-
+            ElevatedButton.icon(
+              icon: const Icon(Icons.directions_bus),
+              label: const Text('Driver Approval'),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminDriverScreen()),
+              ),
+            ),
+            const SizedBox(height: 20),
             // STUDENT ID VERIFICATION
             SizedBox(
               height: 60,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'driver_screen.dart';
+import 'driver_login_screen.dart';
 import 'login_screen.dart';
 import 'admin_screen.dart';
-
+import 'splash_screen.dart'; 
 void main() {
   runApp(const MyApp());
 }
@@ -45,7 +45,7 @@ class RoleSelectScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const DriverScreen(),
+                        builder: (context) => const DriverLoginScreen(),
                       ),
                     );
                   },
@@ -67,7 +67,7 @@ class RoleSelectScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
+                        builder: (context) => const SplashScreen(),
                       ),
                     );
                   },

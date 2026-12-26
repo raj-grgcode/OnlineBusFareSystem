@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 
+class _LoadMoneyTheme {
+  static const Color navy = Color(0xFF1B1E3D);
+  static const Color background = Color(0xFFF7F7FA);
+  static const Color fieldFill = Color(0xFFF0F0F3);
+  static const Color subtitleGrey = Color(0xFF8A8A93);
+}
+
 class LoadMoneyScreen extends StatefulWidget {
   final String deviceId;
 
@@ -21,16 +28,10 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
   bool _loadingPayment = false;
   late final WebViewController _webViewController;
 
-  final List<int> _quickAmounts = [100, 200, 500, 1000, 2000];
-
   @override
   void dispose() {
     _amountController.dispose();
     super.dispose();
-  }
-
-  void _selectAmount(int amount) {
-    _amountController.text = amount.toString();
   }
 
   Future<void> _startPayment() async {
@@ -72,9 +73,7 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
 
       final paymentUrl = data['payment_url'] as String;
 
-      // create remote control of the view
       _webViewController = WebViewController()
-        // need javascript to work on Stripe's checkout page
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         // Let every navigation through — including our own success/cancel
         // endpoints — so the backend actually receives and processes them.
@@ -113,8 +112,15 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
   Widget build(BuildContext context) {
     if (_showWebView) {
       return Scaffold(
+        backgroundColor: _LoadMoneyTheme.background,
         appBar: AppBar(
-          title: const Text('Stripe Payment'),
+          backgroundColor: _LoadMoneyTheme.background,
+          elevation: 0,
+          foregroundColor: _LoadMoneyTheme.navy,
+          title: const Text(
+            'Stripe Payment',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           leading: IconButton(
             icon: const Icon(Icons.close),
             onPressed: () {
@@ -129,31 +135,25 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
     }
 
     return Scaffold(
+      backgroundColor: _LoadMoneyTheme.background,
       appBar: AppBar(
-        title: const Text(
-          'Load Money',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
+        backgroundColor: _LoadMoneyTheme.background,
+        elevation: 0,
+        foregroundColor: _LoadMoneyTheme.navy,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
+            // Header — solid navy panel instead of a gradient, to match
+            // the flat, high-contrast blocks in the theme
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(
-                  colors: [
-                    Theme.of(context).colorScheme.primary,
-                    Theme.of(context).colorScheme.primaryContainer,
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                borderRadius: BorderRadius.circular(24),
+                color: _LoadMoneyTheme.navy,
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,81 +183,58 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
 
             const SizedBox(height: 28),
 
-            // Amount title
             const Text(
               'Enter amount',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 10),
-
-            // Amount input
-            TextField(
-              controller: _amountController,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-              decoration: InputDecoration(
-                prefixText: 'NPR ',
-                prefixStyle: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                hintText: '0',
-                hintStyle: const TextStyle(color: Colors.grey),
-                filled: true,
-                fillColor: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withOpacity(0.45),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: _LoadMoneyTheme.navy,
               ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // Quick amounts
-            const Text(
-              'Quick select',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
 
             const SizedBox(height: 12),
 
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: _quickAmounts.map((amount) {
-                return OutlinedButton(
-                  onPressed: () => _selectAmount(amount),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+            // Amount input — pill-shaped field, matching the mockup's
+            // fully-rounded username/password inputs
+            TextField(
+              controller: _amountController,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: _LoadMoneyTheme.navy,
+              ),
+              decoration: InputDecoration(
+                prefixText: 'NPR  ',
+                prefixStyle: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: _LoadMoneyTheme.navy,
+                ),
+                hintText: '0',
+                hintStyle: const TextStyle(color: _LoadMoneyTheme.subtitleGrey),
+                filled: true,
+                fillColor: _LoadMoneyTheme.fieldFill,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 18,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(30),
+                  borderSide: const BorderSide(
+                    color: _LoadMoneyTheme.navy,
+                    width: 2,
                   ),
-                  child: Text(
-                    'NPR $amount',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                );
-              }).toList(),
+                ),
+              ),
             ),
 
             const SizedBox(height: 28),
@@ -267,8 +244,12 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                borderRadius: BorderRadius.circular(20),
+                color: Colors.white,
+                border: Border.all(
+                  color: _LoadMoneyTheme.fieldFill,
+                  width: 1.5,
+                ),
               ),
               child: Row(
                 children: [
@@ -276,12 +257,12 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.deepPurple.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: _LoadMoneyTheme.navy,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(
                       Icons.payment_rounded,
-                      color: Colors.deepPurple,
+                      color: Colors.white,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -291,7 +272,10 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                       children: [
                         Text(
                           'Payment method',
-                          style: TextStyle(fontSize: 13, color: Colors.grey),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: _LoadMoneyTheme.subtitleGrey,
+                          ),
                         ),
                         SizedBox(height: 3),
                         Text(
@@ -299,30 +283,34 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
+                            color: _LoadMoneyTheme.navy,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.check_circle, color: Colors.deepPurple),
+                  const Icon(Icons.check_circle, color: _LoadMoneyTheme.navy),
                 ],
               ),
             ),
 
             const SizedBox(height: 24),
 
-            // Pay button
+            // Pay button — full pill, navy fill, like LOGIN/SIGN UP
             SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 58,
               child: ElevatedButton(
                 onPressed: _loadingPayment ? null : _startPayment,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepPurple,
+                  backgroundColor: _LoadMoneyTheme.navy,
                   foregroundColor: Colors.white,
+                  disabledBackgroundColor: _LoadMoneyTheme.navy.withOpacity(
+                    0.5,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(30),
                   ),
                 ),
                 child: _loadingPayment
@@ -343,7 +331,8 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
                             'Continue with Stripe',
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.3,
                             ),
                           ),
                         ],
@@ -353,19 +342,21 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
 
             const SizedBox(height: 16),
 
-            // Security information
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
                 Icon(
                   Icons.verified_user_outlined,
                   size: 16,
-                  color: Colors.grey,
+                  color: _LoadMoneyTheme.subtitleGrey,
                 ),
                 SizedBox(width: 6),
                 Text(
                   'Secure payment',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: _LoadMoneyTheme.subtitleGrey,
+                  ),
                 ),
               ],
             ),
@@ -375,38 +366,13 @@ class _LoadMoneyScreenState extends State<LoadMoneyScreen> {
             // Test information
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.orange.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: const Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.science_outlined,
-                        size: 16,
-                        color: Colors.orange,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Test Mode',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.orange,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    'Card: 4242 4242 4242 4242\nAny future expiry, any CVC',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
+                children: [Row(mainAxisAlignment: MainAxisAlignment.center)],
               ),
             ),
           ],

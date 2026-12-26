@@ -17,6 +17,14 @@ import 'pass_company_screen.dart';
 import 'profile_screen.dart';
 import 'student_id_screen.dart';
 
+// Live state for a single bus/route, keyed by route_id.
+class _LiveBus {
+  LatLng? location;
+  bool online;
+  double speedKmh;
+  _LiveBus({this.location, this.online = false, this.speedKmh = 0.0});
+}
+
 //6.Createstate is a function that returns a PassengerScreenState class
 class PassengerScreen extends StatefulWidget {
   const PassengerScreen({super.key});
@@ -31,18 +39,17 @@ class _PassengerScreenState extends State<PassengerScreen> {
   static const String _backendUrl = 'https://busam.onrender.com';
 
   WebSocketChannel? _channel;
-  LatLng? _busLocation;
   LatLng? _myLocation;
   String _status = 'Connecting...';
+
+  // route_id -> live state for that bus. Replaces the old single _busLocation.
+  final Map<String, _LiveBus> _liveBuses = {};
 
   final MapController _mapController = MapController();
 
   StreamSubscription<Position>? _positionSub;
   bool _hasCenteredOnMe = false;
-
-  String? _activeRouteId;
-  bool _driverOnline = false;
-  double _speedKmh = 0.0;
+  bool _hasCenteredOnBus = false;
 
   int _navIndex = 0; // 0 = Home
 
@@ -84,35 +91,67 @@ class _PassengerScreenState extends State<PassengerScreen> {
     }
   }
 
+  // Applies one bus's state (from either a snapshot entry or a live
+  // update message) into _liveBuses. Caller wraps this in setState.
+  void _applyBusUpdate(Map<String, dynamic> decoded) {
+    final routeId = decoded['route_id'] as String?;
+    if (routeId == null) return;
+
+    final lat = decoded['lat'];
+    final lng = decoded['lng'];
+    final driverOnline = decoded['driver_online'] ?? false;
+    final speedKmh = (decoded['speed_kmh'] ?? 0.0).toDouble();
+
+    final bus = _liveBuses.putIfAbsent(routeId, () => _LiveBus());
+    bus.online = driverOnline == true;
+    bus.speedKmh = speedKmh;
+    bus.location = (bus.online && lat != null && lng != null)
+        ? LatLng(lat, lng)
+        : null;
+  }
+
   //9. Connecting flutter to websocket
   void _connect() {
     _channel = WebSocketChannel.connect(Uri.parse(_wsUrl));
-    setState(() => _status = 'Waiting for bus location...');
+    setState(() => _status = 'Connecting...');
 
     _channel!.stream.listen(
       (data) {
         final decoded = jsonDecode(data);
-        final lat = decoded['lat'];
-        final lng = decoded['lng'];
-        final routeId = decoded['route_id'];
-        final driverOnline = decoded['driver_online'] ?? false;
-        final speedKmh = (decoded['speed_kmh'] ?? 0.0).toDouble();
 
         setState(() {
-          _driverOnline = driverOnline;
-          _activeRouteId = routeId;
-          _speedKmh = speedKmh;
-          if (driverOnline && lat != null && lng != null) {
-            _busLocation = LatLng(lat, lng);
-            _status = 'Live';
+          if (decoded['type'] == 'snapshot') {
+            // Initial full picture of every bus currently known
+            final buses = (decoded['buses'] as List)
+                .cast<Map<String, dynamic>>();
+            _liveBuses.clear();
+            for (final b in buses) {
+              _applyBusUpdate(b);
+            }
           } else {
-            _busLocation = null;
-            _status = 'No bus online';
+            // A single bus's live update
+            _applyBusUpdate(decoded as Map<String, dynamic>);
           }
+
+          final liveCount = _liveBuses.values.where((b) => b.online).length;
+          _status = liveCount > 0
+              ? '$liveCount bus${liveCount == 1 ? '' : 'es'} live'
+              : 'No bus online';
         });
 
-        if (driverOnline && lat != null && lng != null) {
-          _mapController.move(LatLng(lat, lng), _mapController.camera.zoom);
+        // Center the map on the first live bus we see, just once,
+        // so it doesn't jump around as multiple buses update.
+        if (!_hasCenteredOnBus) {
+          final firstLiveLocation = _liveBuses.values
+              .firstWhere(
+                (b) => b.online && b.location != null,
+                orElse: () => _LiveBus(),
+              )
+              .location;
+          if (firstLiveLocation != null) {
+            _hasCenteredOnBus = true;
+            _mapController.move(firstLiveLocation, _mapController.camera.zoom);
+          }
         }
       },
       onError: (error) {
@@ -148,27 +187,13 @@ class _PassengerScreenState extends State<PassengerScreen> {
           final newLocation = LatLng(position.latitude, position.longitude);
           setState(() => _myLocation = newLocation);
 
-          if (!_hasCenteredOnMe && _busLocation == null) {
+          if (!_hasCenteredOnMe && !_hasCenteredOnBus) {
             _hasCenteredOnMe = true;
             _mapController.move(newLocation, 16);
           }
         });
   }
 
-  void _runSearch() {
-    if (_fromStop == null || _toStop == null) return;
-    final matched = searchRoutes(_fromStop!, _toStop!);
-
-    final liveMatches = matched
-        .where((r) => _driverOnline && r.id == _activeRouteId)
-        .toList();
-
-    setState(() {
-      _searchResults = liveMatches;
-    });
-  }
-
-  // ---- ETA helpers ----
   // Straight-line distance between two GPS points, in kilometers (haversine formula)
   double _haversineKm(LatLng a, LatLng b) {
     const R = 6371.0;
@@ -185,17 +210,48 @@ class _PassengerScreenState extends State<PassengerScreen> {
     return R * 2 * math.atan2(math.sqrt(h), math.sqrt(1 - h));
   }
 
-  // Estimated time for the live bus to reach the given stop, based on current speed
-  String? _etaText(String stopName) {
-    if (_busLocation == null) return null;
+  // Estimated minutes for a specific bus to reach a stop, based on its
+  // current speed. Returns null if unknown (offline, no fix, or stopped —
+  // stopped buses sort last in ranking since we can't estimate their ETA).
+  double? _etaMinutesFor(String routeId, String stopName) {
+    final bus = _liveBuses[routeId];
+    if (bus == null || !bus.online || bus.location == null) return null;
+    if (bus.speedKmh < 1) return null;
     final stopCoord = stopCoordinatesFor(stopName);
     if (stopCoord == null) return null;
-    if (_speedKmh < 1) {
-      return 'Bus not moving';
-    }
-    final distKm = _haversineKm(_busLocation!, stopCoord);
-    final minutes = (distKm / _speedKmh) * 60;
+    final distKm = _haversineKm(bus.location!, stopCoord);
+    return (distKm / bus.speedKmh) * 60;
+  }
+
+  // Display text version of the above, for the ListTile subtitle
+  String? _etaText(String routeId, String stopName) {
+    final bus = _liveBuses[routeId];
+    if (bus == null || !bus.online || bus.location == null) return null;
+    if (bus.speedKmh < 1) return 'Bus not moving';
+    final minutes = _etaMinutesFor(routeId, stopName);
+    if (minutes == null) return null;
     return '~${minutes.round()} min away';
+  }
+
+  void _runSearch() {
+    if (_fromStop == null || _toStop == null) return;
+    final matched = searchRoutes(_fromStop!, _toStop!);
+
+    final liveMatches = matched
+        .where((r) => _liveBuses[r.id]?.online == true)
+        .toList();
+
+    // Rank by ETA to the boarding stop — closest bus ranks highest.
+    // Buses with unknown ETA (stopped, or no GPS fix yet) sort to the bottom.
+    liveMatches.sort((a, b) {
+      final etaA = _etaMinutesFor(a.id, _fromStop!) ?? double.infinity;
+      final etaB = _etaMinutesFor(b.id, _fromStop!) ?? double.infinity;
+      return etaA.compareTo(etaB);
+    });
+
+    setState(() {
+      _searchResults = liveMatches;
+    });
   }
 
   @override
@@ -207,11 +263,24 @@ class _PassengerScreenState extends State<PassengerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final firstLiveLocation = _liveBuses.values
+        .firstWhere(
+          (b) => b.online && b.location != null,
+          orElse: () => _LiveBus(),
+        )
+        .location;
     final center =
-        _busLocation ?? _myLocation ?? const LatLng(27.7172, 85.3240);
+        firstLiveLocation ?? _myLocation ?? const LatLng(27.7172, 85.3240);
     final stops = allStopNames();
-    final bool showBusMarker =
-        _searchResults == null || _searchResults!.isNotEmpty;
+
+    // Which route_ids should show a marker: if no search has run yet,
+    // show every live bus; otherwise, only the ones matching the search.
+    final Set<String> visibleRouteIds = _searchResults == null
+        ? _liveBuses.entries
+              .where((e) => e.value.online)
+              .map((e) => e.key)
+              .toSet()
+        : _searchResults!.map((r) => r.id).toSet();
 
     return Scaffold(
       body: Stack(
@@ -226,17 +295,21 @@ class _PassengerScreenState extends State<PassengerScreen> {
               ),
               MarkerLayer(
                 markers: [
-                  if (_busLocation != null && showBusMarker)
-                    Marker(
-                      point: _busLocation!,
-                      width: 40,
-                      height: 40,
-                      child: const Icon(
-                        Icons.directions_bus,
-                        color: Colors.red,
-                        size: 36,
+                  // One marker per live, visible bus
+                  for (final entry in _liveBuses.entries)
+                    if (entry.value.online &&
+                        entry.value.location != null &&
+                        visibleRouteIds.contains(entry.key))
+                      Marker(
+                        point: entry.value.location!,
+                        width: 40,
+                        height: 40,
+                        child: const Icon(
+                          Icons.directions_bus,
+                          color: Colors.red,
+                          size: 36,
+                        ),
                       ),
-                    ),
                   if (_myLocation != null)
                     Marker(
                       point: _myLocation!,
@@ -328,7 +401,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
             ),
           ),
 
-          //2. Black box with disconnected
+          //2. Black box with status
           Positioned(
             bottom: 230,
             left: 12,
@@ -404,25 +477,28 @@ class _PassengerScreenState extends State<PassengerScreen> {
                           child: Text('No buses found for this route'),
                         )
                       else
-                        //Basically bus icon with route a->b->c->
-                        ..._searchResults!.map(
-                          (r) => ListTile(
+                        // Ranked closest-first — index 0 is the nearest bus
+                        ..._searchResults!.asMap().entries.map((entry) {
+                          final rank = entry.key;
+                          final r = entry.value;
+                          final eta = _fromStop != null
+                              ? _etaText(r.id, _fromStop!)
+                              : null;
+                          return ListTile(
                             dense: true,
-                            leading: const Icon(
+                            leading: Icon(
                               Icons.directions_bus,
-                              color: Colors.green,
+                              color: rank == 0 ? Colors.green : Colors.grey,
                             ),
                             title: Text(r.label),
                             subtitle: Text(
-                              _fromStop != null && _etaText(_fromStop!) != null
-                                  ? '${r.stops.map((s) => s.name).join(' → ')}\n${_etaText(_fromStop!)}'
+                              eta != null
+                                  ? '${r.stops.map((s) => s.name).join(' → ')}\n$eta'
                                   : r.stops.map((s) => s.name).join(' → '),
                             ),
-                            isThreeLine:
-                                _fromStop != null &&
-                                _etaText(_fromStop!) != null,
-                          ),
-                        ),
+                            isThreeLine: eta != null,
+                          );
+                        }),
 
                       const Divider(),
                     ],
