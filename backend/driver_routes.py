@@ -30,12 +30,15 @@ def is_admin(key):
 
 
 def driver_can_broadcast(token, route_id):
+    """Returns the driver's ID if allowed on this route, otherwise None."""
     if not token:
-        return False
+        return None
     db = SessionLocal()
     d = db.query(Driver).filter(Driver.token == token).first()
     db.close()
-    return bool(d and d.status == "approved" and ROUTE_COMPANY.get(route_id) == d.company)
+    if d and d.status == "approved" and ROUTE_COMPANY.get(route_id) == d.company:
+        return str(d.id)
+    return None
 
 
 @router.post("/driver/signup")

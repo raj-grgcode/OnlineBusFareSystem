@@ -19,10 +19,16 @@ import 'student_id_screen.dart';
 
 // Live state for a single bus/route, keyed by route_id.
 class _LiveBus {
+  String routeId;
   LatLng? location;
   bool online;
   double speedKmh;
-  _LiveBus({this.location, this.online = false, this.speedKmh = 0.0});
+  _LiveBus({
+    this.routeId = '',
+    this.location,
+    this.online = false,
+    this.speedKmh = 0.0,
+  });
 }
 
 //6.Createstate is a function that returns a PassengerScreenState class
@@ -55,7 +61,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
 
   String? _fromStop;
   String? _toStop;
-  List<BusRoute>? _searchResults;
+  List<String>? _searchResults; // bus IDs
 
   String? _deviceId;
 
@@ -95,14 +101,16 @@ class _PassengerScreenState extends State<PassengerScreen> {
   // update message) into _liveBuses. Caller wraps this in setState.
   void _applyBusUpdate(Map<String, dynamic> decoded) {
     final routeId = decoded['route_id'] as String?;
-    if (routeId == null) return;
+    final busId = decoded['bus_id'] as String?;
+    if (routeId == null || busId == null) return;
 
     final lat = decoded['lat'];
     final lng = decoded['lng'];
     final driverOnline = decoded['driver_online'] ?? false;
     final speedKmh = (decoded['speed_kmh'] ?? 0.0).toDouble();
 
-    final bus = _liveBuses.putIfAbsent(routeId, () => _LiveBus());
+    final bus = _liveBuses.putIfAbsent(busId, () => _LiveBus());
+    bus.routeId = routeId;
     bus.online = driverOnline == true;
     bus.speedKmh = speedKmh;
     bus.location = (bus.online && lat != null && lng != null)
@@ -236,16 +244,15 @@ class _PassengerScreenState extends State<PassengerScreen> {
   void _runSearch() {
     if (_fromStop == null || _toStop == null) return;
     final matched = searchRoutes(_fromStop!, _toStop!);
-
-    final liveMatches = matched
-        .where((r) => _liveBuses[r.id]?.online == true)
+    final routeIds = matched.map((r) => r.id).toSet();
+    final liveMatches = _liveBuses.entries
+        .where((e) => e.value.online && routeIds.contains(e.value.routeId))
+        .map((e) => e.key)
         .toList();
 
-    // Rank by ETA to the boarding stop — closest bus ranks highest.
-    // Buses with unknown ETA (stopped, or no GPS fix yet) sort to the bottom.
     liveMatches.sort((a, b) {
-      final etaA = _etaMinutesFor(a.id, _fromStop!) ?? double.infinity;
-      final etaB = _etaMinutesFor(b.id, _fromStop!) ?? double.infinity;
+      final etaA = _etaMinutesFor(a, _fromStop!) ?? double.infinity;
+      final etaB = _etaMinutesFor(b, _fromStop!) ?? double.infinity;
       return etaA.compareTo(etaB);
     });
 
@@ -275,13 +282,9 @@ class _PassengerScreenState extends State<PassengerScreen> {
 
     // Which route_ids should show a marker: if no search has run yet,
     // show every live bus; otherwise, only the ones matching the search.
-    final Set<String> visibleRouteIds = _searchResults == null
-        ? _liveBuses.entries
-              .where((e) => e.value.online)
-              .map((e) => e.key)
-              .toSet()
-        : _searchResults!.map((r) => r.id).toSet();
-
+    final Set<String> visibleBusIds = _searchResults == null
+        ? _liveBuses.keys.toSet()
+        : _searchResults!.toSet();
     return Scaffold(
       body: Stack(
         children: [
@@ -299,7 +302,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
                   for (final entry in _liveBuses.entries)
                     if (entry.value.online &&
                         entry.value.location != null &&
-                        visibleRouteIds.contains(entry.key))
+                        visibleBusIds.contains(entry.key))
                       Marker(
                         point: entry.value.location!,
                         width: 40,
@@ -480,9 +483,12 @@ class _PassengerScreenState extends State<PassengerScreen> {
                         // Ranked closest-first — index 0 is the nearest bus
                         ..._searchResults!.asMap().entries.map((entry) {
                           final rank = entry.key;
-                          final r = entry.value;
+                          final busId = entry.value;
+                          final r = allRoutes.firstWhere(
+                            (route) => route.id == _liveBuses[busId]!.routeId,
+                          );
                           final eta = _fromStop != null
-                              ? _etaText(r.id, _fromStop!)
+                              ? _etaText(busId, _fromStop!)
                               : null;
                           return ListTile(
                             dense: true,
@@ -490,7 +496,7 @@ class _PassengerScreenState extends State<PassengerScreen> {
                               Icons.directions_bus,
                               color: rank == 0 ? Colors.green : Colors.grey,
                             ),
-                            title: Text(r.label),
+                            title: Text('${r.label} (Bus ${rank + 1})'),
                             subtitle: Text(
                               eta != null
                                   ? '${r.stops.map((s) => s.name).join(' → ')}\n$eta'

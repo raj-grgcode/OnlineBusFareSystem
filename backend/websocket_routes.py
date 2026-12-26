@@ -33,16 +33,15 @@ def _new_bus_state() -> dict:
     }
 
 
-def _public_state(route_id: str, state: dict) -> dict:
-    """Strips internal bookkeeping fields before sending to passengers."""
+def _public_state(bus_id: str, state: dict) -> dict:
     return {
-        "route_id": route_id,
+        "bus_id": bus_id,
+        "route_id": state["route_id"],
         "lat": state["lat"],
         "lng": state["lng"],
         "driver_online": state["driver_online"],
         "speed_kmh": round(state["speed_kmh"], 1),
     }
-
 
 async def _broadcast(payload: dict):
     text = json.dumps(payload)
@@ -60,6 +59,7 @@ async def driver_socket(websocket: WebSocket):
     """
     await websocket.accept()
     active_route_id: str | None = None
+    bus_id = None
     checked_route = None
     print("Driver connected")
 
@@ -72,13 +72,15 @@ async def driver_socket(websocket: WebSocket):
             if route_id is None:
                 continue  # ignore malformed messages with no route
             if route_id != checked_route:
-                if not driver_can_broadcast(location.get("token"), route_id):
+                bus_id = driver_can_broadcast(location.get("token"), route_id)
+                if bus_id is None:
                     await websocket.close(code=1008)
                     return
                 checked_route = route_id
-           
+
             active_route_id = route_id
-            state = bus_states.setdefault(route_id, _new_bus_state())
+            state = bus_states.setdefault(bus_id, _new_bus_state())
+            state["route_id"] = route_id
             state["driver_online"] = True
 
             new_lat = location.get("lat")
@@ -116,12 +118,12 @@ async def driver_socket(websocket: WebSocket):
 
             print(f"[{route_id}] location: {new_lat},{new_lng} speed={state['speed_kmh']:.1f} km/h")
 
-            await _broadcast(_public_state(route_id, state))
-
+            await _broadcast(_public_state(bus_id, state))
+    
     except WebSocketDisconnect:
         print(f"Driver disconnected (route {active_route_id})")
-        if active_route_id is not None and active_route_id in bus_states:
-            state = bus_states[active_route_id]
+        if bus_id is not None and bus_id in bus_states:
+            state = bus_states[bus_id]
             state["driver_online"] = False
             state["lat"] = None
             state["lng"] = None
@@ -131,7 +133,7 @@ async def driver_socket(websocket: WebSocket):
             state["_prev_time"] = None
             state["_speed_samples"].clear()
 
-            await _broadcast(_public_state(active_route_id, state))
+            await _broadcast(_public_state(bus_id, state))
 
 
 @router.websocket("/ws/passenger")
@@ -149,8 +151,8 @@ async def passenger_socket(websocket: WebSocket):
     snapshot = {
         "type": "snapshot",
         "buses": [
-            _public_state(route_id, state)
-            for route_id, state in bus_states.items()
+            _public_state(bus_id, state)
+            for bus_id, state in bus_states.items()
         ],
     }
     await websocket.send_text(json.dumps(snapshot))
