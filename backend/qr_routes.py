@@ -1,8 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
 from database import SessionLocal, Wallet, RidePass
-from utils import haversine_km, calculate_fare, ROUTE_COMPANY
-
+from utils import route_distance_km, calculate_fare, ROUTE_COMPANY
 router = APIRouter()
 
 # ---- Trip tracking (still in-memory - transient by nature) ----
@@ -41,8 +40,10 @@ async def qr_scan(req: QrScanRequest):
 
     else:
         # ---- EXIT: calculate, but don't deduct yet ----
-        distance = haversine_km(
-            existing_trip["board_lat"], existing_trip["board_lng"], req.lat, req.lng
+        distance = route_distance_km(
+            existing_trip["route_id"],
+            existing_trip["board_lat"], existing_trip["board_lng"],
+            req.lat, req.lng,
         )
         fare = calculate_fare(distance)
         company = ROUTE_COMPANY.get(existing_trip["route_id"])
