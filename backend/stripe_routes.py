@@ -17,7 +17,6 @@ async def stripe_initiate(amount: float, device_id: str):
     to us on success — no need to remember it ourselves between requests.
     """
     session = stripe.checkout.Session.create(
-        payment_method_types=["card"],
         line_items=[{
             "price_data": {
                 "currency": "npr",
