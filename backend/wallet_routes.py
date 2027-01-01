@@ -19,33 +19,6 @@ class LoadMoneyRequest(BaseModel):
     amount: float
 
 
-@router.post("/wallet/load")
-async def load_wallet(req: LoadMoneyRequest):
-    """
-    Manually add money to wallet - stand-in until a real payment
-    gateway is fully wired in.
-    """
-    db = SessionLocal()
-    wallet = db.query(Wallet).filter(Wallet.device_id == req.device_id).first()
-    if wallet:
-        wallet.balance += req.amount
-    else:
-        wallet = Wallet(device_id=req.device_id, balance=req.amount)
-        db.add(wallet)
-    db.commit()
-    balance = wallet.balance
-    db.close()
-    return {"balance": balance}
-
-
-# ---- Ride pass endpoints (per-company passes) ----
-
-class BuyPassRequest(BaseModel):
-    device_id: str
-    company: str
-    rides: int
-
-
 @router.post("/pass/buy")
 async def buy_pass(req: BuyPassRequest):
     """
