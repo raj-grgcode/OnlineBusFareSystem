@@ -1,3 +1,124 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'driver_screen.dart';
+
+class DriverLoginScreen extends StatefulWidget {
+  const DriverLoginScreen({super.key});
+
+  @override
+  State<DriverLoginScreen> createState() => _DriverLoginScreenState();
+}
+
+class _DriverLoginScreenState extends State<DriverLoginScreen> {
+  static const String _url = 'https://busam.onrender.com';
+  static const Color _primary = Color(0xFF17172F);
+
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _license = TextEditingController();
+  final _bus = TextEditingController();
+  final _otp = TextEditingController();
+
+  String? _company;
+  String _mode = 'login'; // login, signup, otp
+  bool _hide = true;
+  bool _loading = false;
+  String _message = '';
+
+  bool get _long => _password.text.length >= 8;
+  bool get _upper => _password.text.contains(RegExp(r'[A-Z]'));
+  bool get _number => _password.text.contains(RegExp(r'[0-9]'));
+  bool get _special =>
+      _password.text.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]'));
+
+  @override
+  void dispose() {
+    for (final c in [_name, _phone, _email, _password, _license, _bus, _otp]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+    final needed = _mode == 'signup'
+        ? [_name, _phone, _email, _password, _license, _bus]
+        : _mode == 'otp'
+            ? [_otp]
+            : [_phone, _password];
+    if (needed.any((c) => c.text.trim().isEmpty) ||
+        (_mode == 'signup' && _company == null)) {
+      setState(() => _message = 'Please fill in all fields');
+      return;
+    }
+    if (_mode == 'signup' && !(_long && _upper && _number && _special)) {
+      setState(() => _message = 'Please meet all password requirements');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _message = '';
+    });
+
+    final path = _mode == 'signup'
+        ? 'signup'
+        : _mode == 'otp'
+            ? 'verify-otp'
+            : 'login';
+    final body = {
+      'phone': _phone.text.trim(),
+      if (_mode != 'otp') 'password': _password.text,
+      if (_mode == 'otp') 'otp': _otp.text.trim(),
+      if (_mode == 'signup') ...{
+        'name': _name.text.trim(),
+        'email': _email.text.trim(),
+        'company': _company,
+        'license_number': _license.text.trim(),
+        'bus_number': _bus.text.trim(),
+      },
+    };
+
+    try {
+      final res = await http.post(
+        Uri.parse('$_url/driver/$path'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+      final data = jsonDecode(res.body);
+      if (!mounted) return;
+      final ok = data['success'] == true;
+      if (ok && _mode == 'login') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DriverScreen(
+              token: data['token'],
+              company: data['company'],
+            ),
+          ),
+        );
+        return;
+      }
+      setState(() {
+        _message = data['message'] ?? 'Failed';
+        if (ok && _mode == 'signup') {
+          _mode = 'otp';
+        } else if (ok && _mode == 'otp') {
+          _mode = 'login';
+          _password.clear();
+          _otp.clear();
+        }
+      });
+    } catch (e) {
+      if (mounted) setState(() => _message = 'Network error, please try again');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   InputDecoration _decoration(String hint, IconData icon, {Widget? suffix}) {
     OutlineInputBorder border(BorderSide side) => OutlineInputBorder(
           borderRadius: BorderRadius.circular(28),
